@@ -17,12 +17,15 @@
   --border-hairline: #E5DFD3;
   --border-strong: #D2C9B8;
 
-  /* Brand Accents (derived from Carvinowledge Press emblem) */
-  --brand-orange: #E86F1A;
-  --brand-orange-soft: rgba(232, 111, 26, 0.1);
-  --brand-blue: #1898D5;
-  --brand-green: #008B45;
-  --brand-plum: #A6689E;
+  /* Brand Accents (sampled from Carvinowledge Press logo) */
+  --brand-orange: #F58220;
+  --brand-orange-soft: rgba(245, 130, 32, 0.12);
+  --brand-blue: #29A2DA;
+  --brand-blue-hover: #1D8CC0;
+  --brand-green: #11904A;
+  --brand-green-lightest: #EDF8F2;
+  --brand-green-lightest-hover: #DCF2E5;
+  --brand-plum: #B774A8;
   --brand-navy: #14284B;
 
   /* Typography */
@@ -251,6 +254,19 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
   font-weight: 600;
 }
 
+.nav-links a.nav-about {
+  background: var(--brand-green-lightest);
+  color: #0D6B36;
+  border: 1px solid rgba(17, 144, 74, 0.2);
+}
+
+.nav-links a.nav-about:hover,
+.nav-links a.nav-about.active {
+  background: var(--brand-green-lightest-hover);
+  color: #085028;
+  border-color: rgba(17, 144, 74, 0.35);
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
@@ -305,15 +321,15 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 }
 
 .btn-primary {
-  background: var(--brand-navy);
+  background: var(--brand-blue);
   color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(20, 40, 75, 0.18);
+  box-shadow: 0 4px 14px rgba(41, 162, 218, 0.25);
 }
 
 .btn-primary:hover {
-  background: #1D396B;
+  background: var(--brand-blue-hover);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(20, 40, 75, 0.25);
+  box-shadow: 0 6px 20px rgba(41, 162, 218, 0.32);
 }
 
 .btn-accent {
@@ -527,6 +543,11 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 
 .page-hero p.lead {
   margin-top: 1rem;
+}
+
+.page-hero h1.compact-title {
+  font-size: clamp(1.45rem, 2.6vw, 2.2rem);
+  line-height: 1.24;
 }
 
 /* Cards & Grids */
@@ -848,9 +869,34 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 }
 
 .book-author {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   color: var(--ink-secondary);
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.55rem;
+}
+
+.book-isbn-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--brand-navy);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  margin-bottom: 0.65rem;
+}
+
+.book-desc {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  margin-bottom: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .book-meta-row {
@@ -859,7 +905,7 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
   align-items: center;
   font-size: 0.8rem;
   color: var(--ink-muted);
-  padding-top: 0.85rem;
+  padding-top: 0.75rem;
   margin-top: auto;
   border-top: 1px solid var(--border-hairline);
   gap: 0.5rem;

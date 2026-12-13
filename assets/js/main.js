@@ -165,12 +165,16 @@ function initFaqAccordion() {
   });
 }
 
-/* 4. Books Catalogue, Filtering & Detail Modal */
+/* 4. Books Catalogue, Search & Detail Modal */
+function formatIsbnLabel(isbn) {
+  return /^97[89]/.test(isbn) ? `ISBN: ${isbn}` : isbn;
+}
+
 function createBookCardHTML(book) {
   const coverMarkup = book.cover
     ? `<img class="book-cover-img" src="${book.cover}" alt="${book.title} cover" loading="lazy">`
     : `<div class="book-cover-typo" style="background: linear-gradient(145deg, ${book.typoColor || '#14284B'} 0%, #0F172A 100%)">
-         <span class="typo-badge">${book.category}</span>
+         <span class="typo-badge">Carvinowledge Press</span>
          <div class="typo-title">${book.title}</div>
          <div class="typo-author">${book.author}</div>
        </div>`;
@@ -181,13 +185,13 @@ function createBookCardHTML(book) {
         ${coverMarkup}
       </div>
       <div class="book-body">
-        <span class="book-tag">${book.imprintLabel}</span>
-        <div class="book-category">${book.category}</div>
         <h3 class="book-title">${book.title}</h3>
         <div class="book-author">By ${book.author}</div>
+        <div class="book-isbn-badge">${formatIsbnLabel(book.isbn13)}</div>
+        <p class="book-desc">${book.description}</p>
         <div class="book-meta-row">
           <span>${book.edition}</span>
-          <span class="book-isbn">${book.isbn13}</span>
+          <span>${book.price}</span>
         </div>
         <div class="book-actions">
           <button type="button" class="btn btn-outline btn-sm view-book-btn" data-book-id="${book.id}">
@@ -216,49 +220,23 @@ function initBooksCatalogue() {
     featuredContainer.innerHTML = featured.map(createBookCardHTML).join('');
   }
 
-  // Full catalogue on books.html
+  // Full direct catalogue on books.html (no categories — complete list direct)
   const catalogueGrid = document.getElementById('booksCatalogueGrid');
   if (catalogueGrid) {
-    const tabBtns = document.querySelectorAll('.filter-tab');
-    const categorySelect = document.getElementById('categoryFilter');
     const searchInput = document.getElementById('bookSearchInput');
     const countLabel = document.getElementById('catalogueCount');
-    const institutionalSection = document.getElementById('institutionalSection');
-
-    // Read optional ?imprint= from URL
-    const params = new URLSearchParams(window.location.search);
-    let activeImprint = params.get('imprint') || 'all';
-    if (!['all', 'latest', 'cobranded', 'carvinowledge', 'institutional'].includes(activeImprint)) {
-      activeImprint = 'all';
-    }
 
     const renderCatalogue = () => {
-      tabBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.imprint === activeImprint));
-
-      if (activeImprint === 'institutional') {
-        catalogueGrid.style.display = 'none';
-        if (countLabel) countLabel.textContent = 'Institutional & Corporate Publishing Solutions';
-        if (institutionalSection) institutionalSection.style.display = 'block';
-        return;
-      }
-
-      catalogueGrid.style.display = 'grid';
-      if (institutionalSection) {
-        institutionalSection.style.display = activeImprint === 'all' ? 'block' : 'none';
-      }
-
-      const categoryVal = categorySelect ? categorySelect.value : 'all';
       const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
       const filtered = books.filter(book => {
-        const matchImprint = activeImprint === 'all' || book.imprint === activeImprint;
-        const matchCategory = categoryVal === 'all' || book.category === categoryVal;
-        const matchSearch = !query ||
+        if (!query) return true;
+        return (
           book.title.toLowerCase().includes(query) ||
           book.author.toLowerCase().includes(query) ||
           book.isbn13.toLowerCase().includes(query) ||
-          book.category.toLowerCase().includes(query);
-        return matchImprint && matchCategory && matchSearch;
+          book.description.toLowerCase().includes(query)
+        );
       });
 
       if (countLabel) {
@@ -269,7 +247,7 @@ function initBooksCatalogue() {
         catalogueGrid.innerHTML = `
           <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; background: #fff; border: 1px solid var(--border-hairline); border-radius: 12px;">
             <h3 style="margin-bottom: 0.5rem;">No matching titles found</h3>
-            <p style="color: var(--ink-secondary); margin-bottom: 1rem;">Try clearing your search or switching category filters, or explore our full Amazon.in listing.</p>
+            <p style="color: var(--ink-secondary); margin-bottom: 1rem;">Try clearing your search, or browse our Amazon.in and Flipkart listings.</p>
             <a href="https://www.amazon.in/s?k=Carvinowledge+Press" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Browse on Amazon.in</a>
           </div>
         `;
@@ -278,16 +256,7 @@ function initBooksCatalogue() {
       }
     };
 
-    tabBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeImprint = btn.dataset.imprint;
-        renderCatalogue();
-      });
-    });
-
-    if (categorySelect) categorySelect.addEventListener('change', renderCatalogue);
     if (searchInput) searchInput.addEventListener('input', renderCatalogue);
-
     renderCatalogue();
   }
 
@@ -320,19 +289,20 @@ function initBooksCatalogue() {
     coverSlot.innerHTML = book.cover
       ? `<img src="${book.cover}" alt="${book.title}" style="width: 100%; border-radius: 6px; box-shadow: var(--shadow-book);">`
       : `<div class="book-cover-typo" style="width: 100%; height: 310px; background: linear-gradient(145deg, ${book.typoColor || '#14284B'} 0%, #0F172A 100%)">
-           <span class="typo-badge">${book.category}</span>
+           <span class="typo-badge">Carvinowledge Press</span>
            <div class="typo-title" style="font-size: 1.2rem;">${book.title}</div>
            <div class="typo-author">${book.author}</div>
          </div>`;
 
-    document.getElementById('modalBookImprint').textContent = book.imprintLabel;
+    const imprintEl = document.getElementById('modalBookImprint');
+    if (imprintEl) imprintEl.textContent = formatIsbnLabel(book.isbn13);
     document.getElementById('modalBookTitle').textContent = book.title;
     document.getElementById('modalBookAuthor').textContent = `By ${book.author}`;
     document.getElementById('modalBookDesc').textContent = book.description;
     document.getElementById('modalBookEdition').textContent = book.edition;
     document.getElementById('modalBookLang').textContent = book.language;
     document.getElementById('modalBookBinding').textContent = book.binding;
-    document.getElementById('modalBookIsbn').textContent = book.isbn13;
+    document.getElementById('modalBookIsbn').textContent = /^97[89]/.test(book.isbn13) ? book.isbn13 : '—';
     document.getElementById('modalBookLength').textContent = book.pages;
     document.getElementById('modalBookPrice').textContent = book.price;
 
@@ -438,7 +408,7 @@ function initContactForm() {
           <strong>Thank you, ${escapeHtml(payload.name)}!</strong> Your enquiry details are ready.<br>
           <span style="display:inline-block; margin-top:6px;">Connect your Google Sheet URL in <code>assets/js/main.js</code> to save automatically, or send right now via:</span>
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-            <a class="btn btn-primary btn-sm" href="mailto:info@carvinowledge.in?subject=${subject}&body=${body}">Send via Email App</a>
+            <a class="btn btn-primary btn-sm" href="mailto:carvinowledge@gmail.com?subject=${subject}&body=${body}">Send via Email App</a>
             <a class="btn btn-accent btn-sm" href="https://wa.me/919953922272?text=${waText}" target="_blank" rel="noopener">Send via WhatsApp</a>
           </div>
         `;
@@ -447,7 +417,7 @@ function initContactForm() {
       form.reset();
     } catch (err) {
       statusEl.className = 'form-status error';
-      statusEl.textContent = 'Could not submit automatically. Please reach us directly on +91-9953922272 or info@carvinowledge.in.';
+      statusEl.textContent = 'Could not submit automatically. Please reach us directly on +91 99539 22272 or carvinowledge@gmail.com.';
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Submit Publishing Enquiry';
