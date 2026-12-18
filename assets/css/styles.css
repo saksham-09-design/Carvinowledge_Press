@@ -244,27 +244,14 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 }
 
 .nav-links a:hover {
-  color: var(--ink-primary);
-  background: rgba(20, 40, 75, 0.05);
+  color: #0D6B36;
+  background: var(--brand-green-lightest);
 }
 
 .nav-links a.active {
-  color: var(--brand-navy);
-  background: var(--bg-sand);
-  font-weight: 600;
-}
-
-.nav-links a.nav-about {
-  background: var(--brand-green-lightest);
   color: #0D6B36;
-  border: 1px solid rgba(17, 144, 74, 0.2);
-}
-
-.nav-links a.nav-about:hover,
-.nav-links a.nav-about.active {
-  background: var(--brand-green-lightest-hover);
-  color: #085028;
-  border-color: rgba(17, 144, 74, 0.35);
+  background: var(--brand-green-lightest);
+  font-weight: 600;
 }
 
 .nav-actions {
@@ -1038,7 +1025,7 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
   border-radius: 50%;
   background: var(--bg-sand);
   display: grid;
-  place-items: center;
+  justify-items: center;
   flex-shrink: 0;
   transition: transform var(--transition), background-color var(--transition);
 }
